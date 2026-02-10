@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Thank You, Sister!</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            text-align: center;
+            margin: 0;
+            padding: 20px;
+            transition: background 0.5s;
+        }
+        #question {
+            background: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><text y="50%" font-size="50" fill="yellow">😂</text></svg>') repeat;
+            background-size: 50px 50px;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+        }
+        #question p {
+            font-size: 24px;
+            background: rgba(255, 255, 255, 0.8);
+            padding: 20px;
+            border-radius: 10px;
+        }
+        button {
+            font-size: 18px;
+            padding: 10px 20px;
+            margin: 10px;
+            cursor: pointer;
+        }
+        #no {
+            position: absolute;
+            transition: none;
+        }
+        #congrats {
+            display: none;
+            background: pink;
+            background-image: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><text y="50%" font-size="50" fill="red">🎉</text></svg>'), url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><text y="50%" font-size="50" fill="blue">🎈</text></svg>');
+            background-repeat: repeat;
+            background-size: 50px 50px;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+        }
+        #congrats h2, #congrats p {
+            background: rgba(255, 255, 255, 0.8);
+            padding: 10px;
+            border-radius: 10px;
+        }
+        #notes {
+            display: none;
+            background: #ffb6c1; /* Lovely pink */
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+        }
+        #notes h3, #notes ul {
+            background: rgba(255, 255, 255, 0.8);
+            padding: 20px;
+            border-radius: 10px;
+            max-width: 600px;
+        }
+        #game {
+            display: none;
+            background: #f0f8ff;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+        }
+        #duckArea {
+            width: 400px;
+            height: 400px;
+            border: 2px solid #000;
+            position: relative;
+            background-color: #fff;
+            margin: 20px;
+        }
+        #duck {
+            position: absolute;
+            font-size: 40px;
+            cursor: pointer;
+            transition: none;
+        }
+        #tries {
+            font-size: 18px;
+        }
+        #result {
+            display: none;
+            font-size: 24px;
+            background: rgba(255, 255, 255, 0.8);
+            padding: 20px;
+            border-radius: 10px;
+        }
+        #loseBg, #winBg {
+            background: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><text y="50%" font-size="50" fill="yellow">😂</text></svg>') repeat;
+            background-size: 50px 50px;
+        }
+    </style>
+</head>
+<body>
+    <div id="question">
+        <p>Kia tum bauni ho?</p>
+        <button id="yes">Yes</button>
+        <button id="no">No</button>
+    </div>
+    <div id="congrats">
+        <h2>Congratulations! You admitted it! 🎉</h2>
+        <p>Now, let's celebrate with some thank-you notes and a fun game.</p>
+        <button id="nextToNotes">Next</button>
+    </div>
+    <div id="notes">
+        <h3>Thank You Notes for My Sister from Another Mother</h3>
+        <ul>
+            <li>Thank you for always being there for me, even when I'm being silly.</li>
+            <li>You make every day brighter with your laughter and kindness.</li>
+            <li>I'm grateful for our bond – it's stronger than any family tie.</li>
+            <li>You inspire me to be a better person every single day.</li>
+            <li>Here's to many more adventures together!</li>
+            <li>Your trust means the world to me, and I cherish it deeply.</li>
+            <li>You're not just a sister; you're my favorite person to prank and hug.</li>
+            <li>Thanks for putting up with my weird ideas, like this website!</li>
+            <li>I love how we can be ourselves around each other.</li>
+            <li>Forever grateful for the memories we've made and those to come.</li>
+        </ul>
+        <button id="nextToGame">Next</button>
+    </div>
+    <div id="game">
+        <h3>Catch the Duck Game</h3>
+        <p id="tries">Tries left: 3</p>
+        <p>Click the duck to catch it! You have only 3 tries.</p>
+        <div id="duckArea">
+            <div id="duck">🦆</div>
+        </div>
+        <div id="result"></div>
+    </div>
+
+    <script>
+        const yesBtn = document.getElementById('yes');
+        const noBtn = document.getElementById('no');
+        const questionDiv = document.getElementById('question');
+        const congratsDiv = document.getElementById('congrats');
+        const notesDiv = document.getElementById('notes');
+        const gameDiv = document.getElementById('game');
+        const nextToNotesBtn = document.getElementById('nextToNotes');
+        const nextToGameBtn = document.getElementById('nextToGame');
+        const duck = document.getElementById('duck');
+        const triesDisplay = document.getElementById('tries');
+        const resultDiv = document.getElementById('result');
+        let tries = 3;
+        let gameActive = true;
+
+        // Function to make "No" button run away
+        function moveNoButton() {
+            const x = Math.random() * (window.innerWidth - 100);
+            const y = Math.random() * (window.innerHeight - 100);
+            noBtn.style.left = x + 'px';
+            noBtn.style.top = y + 'px';
+        }
+
+        noBtn.addEventListener('mouseover', moveNoButton);
+        noBtn.addEventListener('click', moveNoButton);
+
+        // Handle Yes click
+        yesBtn.addEventListener('click', () => {
+            questionDiv.style.display = 'none';
+            congratsDiv.style.display = 'flex';
+        });
+
+        // Next to Notes
+        nextToNotesBtn.addEventListener('click', () => {
+            congratsDiv.style.display = 'none';
+            notesDiv.style.display = 'flex';
+        });
+
+        // Next to Game
+        nextToGameBtn.addEventListener('click', () => {
+            notesDiv.style.display = 'none';
+            gameDiv.style.display = 'flex';
+            startGame();
+        });
+
+        // Catch the Duck Game
+        function startGame() {
+            moveDuck();
+            duck.addEventListener('click', catchDuck);
+        }
+
+        function moveDuck() {
+            if (!gameActive) return;
+            const x = Math.random() * 350;
+            const y = Math.random() * 350;
+            duck.style.left = x + 'px';
+            duck.style.top = y + 'px';
+            setTimeout(moveDuck, 200); // Move very fast
+        }
+
+        function catchDuck() {
+            if (!gameActive) return;
+            gameActive = false;
+            resultDiv.innerHTML = '<h2>Bauni ki speed achi hai! 🏆</h2>';
+            resultDiv.classList.add('winBg');
+            resultDiv.style.display = 'block';
+        }
+
+        function missTry() {
+            tries--;
+            triesDisplay.textContent = 'Tries left: ' + tries;
+            if (tries <= 0) {
+                gameActive = false;
+                resultDiv.innerHTML = '<h2>Tumse nh ho pai ga 😂😂😂</h2>';
+                resultDiv.classList.add('loseBg');
+                resultDiv.style.display = 'block';
+            }
+        }
+
+        // Simulate misses on area click (not on duck)
+        document.getElementById('duckArea').addEventListener('click', (e) => {
+            if (e.target !== duck && gameActive) {
+                missTry();
+            }
+        });
+    </script>
+</body>
+</html>
